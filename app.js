@@ -7,7 +7,9 @@ function icon(name){
 }
 function btn(t,handler,cls,ico){let b=el('button',t,cls);b.onclick=handler;if(ico)b.prepend(icon(ico));return b}
 const num=n=>n.toLocaleString('zh-CN'), slot=s=>s==='am'?'早报':'晚报';
-const norm=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[‐‑‒–—−﹣]/g,'-').toLowerCase();
+// Keep old searches such as k^97000 and 2^(k^291011) useful after typesetting.
+const norm=s=>s.replace(/([_^])\{([0-9]+|[a-zA-Z])\}/g,'$1$2')
+ .replace(/\^[(]([a-zA-Z]\^\d+)[)]/g,'^{$1}').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[‐‑‒–—−﹣]/g,'-').toLowerCase();
 let timer;
 function notify(text){$('toast').textContent=text;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,2200)}
 function draw(){
@@ -70,7 +72,7 @@ try{favorites=new Set(JSON.parse(localStorage.getItem('math-frontier-stars')||'[
 const size=20, mobile=()=>matchMedia('(max-width:760px)').matches;
 let mode='all',edition='',page=0,chosen='',found=[],words=[],expr,scrollYBefore=0;
 function highlighted(node,text){
- if(window.DigestMath) DigestMath.append(node,text,expr);
+ if(window.DigestMath) DigestMath.append(node,text,expr,raw=>words.some(w=>norm(raw).includes(norm(w))));
  else node.textContent=text;
 }
 function setHash(id){history.replaceState(null,'',location.pathname+location.search+(id?'#'+id:''))}

@@ -96,10 +96,11 @@
   function lines(text) {
     return split(text,false).map(p=>p.explicit?p.raw.replace(/\s*\n\s*/g,' '):p.raw).join('').split(/\n+/);
   }
-  function append(node,text,pattern) {
+  function append(node,text,pattern,matchFormula) {
     for (const p of split(text)) {
       if (p.tex && root.katex) {
-        const holder = document.createElement(pattern && p.raw.search(pattern)!==-1?'mark':'span');
+        const matched = pattern && (matchFormula ? matchFormula(p.raw) : p.raw.search(pattern)!==-1);
+        const holder = document.createElement(matched?'mark':'span');
         holder.className = 'formula'+(p.display?' block':'');
         holder.title = p.tex;
         try {

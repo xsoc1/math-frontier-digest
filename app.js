@@ -70,8 +70,8 @@ try{favorites=new Set(JSON.parse(localStorage.getItem('math-frontier-stars')||'[
 const size=20, mobile=()=>matchMedia('(max-width:760px)').matches;
 let mode='all',edition='',page=0,chosen='',found=[],words=[],expr,scrollYBefore=0;
 function highlighted(node,text){
- if(!expr){node.textContent=text;return}
- const chunks=text.split(expr);chunks.forEach((s,i)=>node.append(i%2?el('mark',s):document.createTextNode(s)))
+ if(window.DigestMath) DigestMath.append(node,text,expr);
+ else node.textContent=text;
 }
 function setHash(id){history.replaceState(null,'',location.pathname+location.search+(id?'#'+id:''))}
 function choose(id,open=true){
@@ -97,7 +97,7 @@ function choose(id,open=true){
  actions.append(star,copy);top.append(meta,actions);
  const h=el('h2');highlighted(h,d.title);
  article.append(back,top,h);
- let lines=d.body.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+ let lines=(window.DigestMath?DigestMath.lines(d.body):d.body.split(/\n+/)).map(s=>s.trim()).filter(Boolean);
  if(lines[0]===d.title)lines.shift();
  const tail=lines.at(-1);
  if(lines.length>=3&&tail.length<115&&!/[。？！；]/.test(tail)&&/(原始来源|来源|核验根|Zulip|原帖|论文原文|版本记录|发布说明|Zenodo|固定源码|GitHub|原文|项目|arXiv| · )/i.test(tail)&&!/(?:未|待|仅|核查|自述|证据|状态)/.test(tail))lines.pop();
@@ -118,7 +118,10 @@ function choose(id,open=true){
  const related=items.filter(z=>z.id!==d.id&&z.links.some(l=>keys.has(l.key))).slice(0,6);
  if(related.length){
   article.append(el('h3','同源报道'));
-  for(let z of related)article.append(btn(z.day+'　'+z.title,()=>openRelated(z),'related'))
+  for(let z of related){
+   const b=btn('',()=>openRelated(z),'related'), t=el('span');
+   highlighted(t,z.title);b.append(z.day+'　',t);article.append(b)
+  }
  }
  article.append(btn('阅读 '+d.day+' '+slot(d.s)+' 的全部报道',()=>setEdition(d.issue),'readIssue','cal'));
  article.scrollTop=0;

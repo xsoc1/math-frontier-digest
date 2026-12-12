@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="检索中文数学前沿日报，按早晚报、日期与来源追踪数学问题、形式化证明和谱理论研究。">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>数学前沿日报 · 检索与阅读</title>
+<link rel="stylesheet" href="style.css">
+<script src="stories.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" id="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="glass" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+<symbol id="bookmark" viewBox="0 0 24 24"><path d="M6 4q0-1 1-1h10q1 0 1 1v17l-6-4-6 4z"/></symbol>
+<symbol id="share" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 .1l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.1l-4 4a5 5 0 0 0 7 7l2-2"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 10h18M8 14h3M14 14h2M8 17h3"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></symbol>
+</svg>
+<header><div class="wrap top">
+<a class="logo" href="./"><svg viewBox="0 0 42 42" aria-hidden="true"><g transform="translate(21,21) rotate(-32)" fill="none" stroke="currentColor" stroke-width="2.1"><ellipse rx="19" ry="8"/><ellipse rx="19" ry="8" transform="rotate(60)"/><ellipse rx="19" ry="8" transform="rotate(120)"/></g></svg>数学前沿<span>日报</span></a>
+<nav><button id="all" class="current">全部报道</button><button id="dates">按期阅读</button><button id="saved"><svg><use href="#bookmark"/></svg>收藏<span id="stars"></span></button></nav>
+<button id="about">收录说明</button>
+</div></header>
+<section class="hero">
+<div class="art"><canvas id="wave" aria-hidden="true"></canvas></div>
+<div class="wrap intro">
+<div class="kicker">MATHEMATICS DAILY <i></i> <span id="edition"></span></div>
+<h1>检索数学前沿</h1>
+<form id="search"><svg><use href="#glass"/></svg><input id="q" type="search" autocomplete="off" maxlength="200" aria-label="全文检索" placeholder="输入问题、作者、论文编号或关键词"><button>搜索</button></form>
+<div class="topics"><span>专题</span><button>Sturm–Liouville</button><button>黎曼猜想</button><button>Lean</button><button>逆谱</button><button>反例</button></div>
+</div>
+</section>
+<main class="wrap">
+<div class="tools">
+<div class="total"><strong id="mode">全部报道</strong><span id="count" aria-live="polite"></span></div>
+<div class="filters">
+<select id="src" aria-label="来源"><option value="">全部来源</option><option>arXiv</option><option>GitHub</option><option>Lean Zulip</option><option>Hexagon</option><option>Zenodo</option><option>Palomar</option><option>DOI</option><option>X</option><option>其他来源</option></select>
+<select id="slot" aria-label="期次"><option value="">早晚两期</option><option value="am">早报</option><option value="pm">晚报</option></select>
+<select id="sort" aria-label="排序"><option value="desc">最新在前</option><option value="asc">最早在前</option></select>
+<button id="reset">重置</button>
+</div></div>
+<div class="panes">
+<aside><div id="list"></div><div class="pages"><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div></aside>
+<article id="reader"></article>
+</div>
+<p class="hint" id="error" hidden></p>
+<footer><span id="span"></span><span>按报道日期归档 · 北京时间</span></footer>
+</main>
+<dialog id="picker"><div class="modalHead"><h2>按期阅读</h2><button class="close">关闭</button></div><div id="months"></div></dialog>
+<dialog id="info"><div class="modalHead"><h2>收录说明</h2><button class="close">关闭</button></div>
+<p>这里收录中文数学前沿日报的报道摘录和公开来源。列表日期是报道日期，成果的首发与更新日期以条目和原文为准。不同期次的证明、勘误和复核会分别保留。</p>
+<p>预印本、作者主张、形式化项目和独立数学复核的证据层次不同，请结合当时的核验说明阅读。同一来源下的报道仅表示关联，条数不代表解决的问题数。</p>
+<p>搜索词之间用空格分隔，结果须包含全部词。收藏仅存于当前浏览器，清除网站数据会移除收藏。可通过“复制链接”分享单条报道。</p>
+</dialog>
+<div role="status" id="toast" hidden></div>
+<noscript>请启用 JavaScript 来检索已收录的报道。</noscript>
+</body>
+</html>

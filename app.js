@@ -146,19 +146,40 @@ function choose(id,open=true){
 function openRelated(d){
  clear();list(d.id);choose(d.id);if(!mobile())$(d.id)?.scrollIntoView({block:'nearest'})
 }
-function list(target=''){
+let request=0;
+async function list(target=''){
+ const id=++request;
  document.body.classList.remove('show');
  for(const k of ['all','dates','saved'])$(k).classList.toggle('current',mode===k);
  $('stars').textContent=favorites.size||'';
  const q=$('q').value.trim(),source=$('src').value;
  const method=$('method').value;
- hits=method==='similar'?engine.byText(q):engine.search(q,method==='exact');
+ const status=$('understood');
+ status.removeAttribute('aria-busy');
+ if(q&&method==='semantic'){
+  status.hidden=false;status.setAttribute('aria-busy','true');
+  status.textContent=Semantic.loading();
+  try{
+   const result=await Semantic.search(q,items,items[0].id+'-'+items.length);
+   if(id!==request)return;
+   hits=result;
+  }catch(e){
+   if(id!==request)return;
+   console.error(e);
+   status.removeAttribute('aria-busy');
+   status.textContent=Semantic.failure+' 下方仍为上次结果。';
+   status.append(btn('重试',run),btn('用主题检索',()=>{$('method').value='smart';run()}));
+   return;
+  }
+  status.removeAttribute('aria-busy');
+ }else hits=method==='similar'?engine.byText(q):engine.search(q,method==='exact');
  const sort=$('sort');
  sort.options[0].hidden=!q;
  if(!q&&sort.value==='rank')sort.value='desc';
- $('understood').hidden=!q||hits.exact;
- $('understood').textContent=hits.byText?'按标题与正文的相似度检索，不要求每个词都出现。':'检索主题：'+hits.labels.join(' · ');
+ status.hidden=method!=='semantic'&&(!q||hits.exact);
+ status.textContent=method==='semantic'?(q?Semantic.label:Semantic.ready):hits.byText?'按标题与正文的相似度检索，不要求每个词都出现。':'检索主题：'+hits.labels.join(' · ');
  const matches=hits.results.filter(d=>(mode!=='saved'||favorites.has(d.id))&&(!edition||d.issue===edition||d.day===edition)&&(!source||d.links.some(l=>l.label===source)));
+ if(hits.semantic&&matches.length>Semantic.limit)matches.length=Semantic.limit;
  const counts={'':matches.length,ai:0,other:0};
  for(const d of matches)counts[d.authorship]++;
  for(const b of categoryButtons){
@@ -183,7 +204,7 @@ function list(target=''){
   row.append(el('span',d.day+' · '+tags[d.authorship]),tag);
   const t=el('strong');highlighted(t,d.title);b.append(row,t);
   if(q){
-   const fragment=DigestSearch.snippet(d.body,hits.pattern);
+   const fragment=hits.semantic?Semantic.preview(d.body):DigestSearch.snippet(d.body,hits.pattern);
    if(fragment&&fragment!==d.title){
     const hit=el('span',null,'hit');highlighted(hit,fragment);b.append(hit)
    }
@@ -197,8 +218,9 @@ function list(target=''){
  else{
   $('list').append(el('div',mode==='saved'&&!favorites.size?'还没有收藏，点报道旁的书签即可加入。':'没有匹配的报道。试试更短的关键词，或重置筛选。','blank'));
   if(q&&method==='smart'&&!hits.results.length){
-   const retry=btn('改用这段文字找相近报道',()=>{$('method').value='similar';run()},'related');
-   $('list').firstChild.append(retry)
+   const similar=btn('改用这段文字找相近报道',()=>{$('method').value='similar';run()},'related');
+   const semantic=btn('试试语义检索（首次加载约 38 MB）',()=>{$('method').value='semantic';run()},'related');
+   $('list').firstChild.append(similar,semantic)
   }
   $('reader').replaceChildren(btn('查看全部报道',reset,'readIssue','book'))
  }
@@ -224,13 +246,13 @@ $('dates').onclick=()=>$('picker').showModal();
 $('about').onclick=()=>$('info').showModal();
 $('saved').onclick=()=>{clear(true);mode='saved';list()};
 for(let b of document.querySelectorAll('.close'))b.onclick=()=>b.closest('dialog').close();
-for(let b of document.querySelectorAll('.topics button'))b.onclick=()=>{clear(true);$('method').value='smart';$('q').value=b.textContent;run()};
+for(let b of document.querySelectorAll('.topics button'))b.onclick=()=>{clear(true);$('method').value=b.dataset.query?'semantic':'smart';$('q').value=b.dataset.query||b.textContent;run()};
 for(let b of categoryButtons)b.onclick=()=>{category=b.dataset.authorship;page=0;list()};
 for(let k of ['src','sort'])$(k).onchange=()=>{page=0;list()};
 function run(){
  page=0;
  $('sort').value=$('q').value.trim()&&$('method').value!=='exact'?'rank':'desc';
- $('q').placeholder={smart:'试试：怎样从特征值反推出势函数？',exact:'输入原词或编号，空格表示同时包含',similar:'粘贴标题或一段摘要，找内容相近的报道'}[$('method').value];
+ $('q').placeholder={semantic:Semantic.hint,smart:'试试：怎样从特征值反推出势函数？',exact:'输入原词或编号，空格表示同时包含',similar:'粘贴标题或一段摘要，找内容相近的报道'}[$('method').value];
  list()
 }
 $('method').onchange=run;

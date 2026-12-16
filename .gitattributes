@@ -1,0 +1,8 @@
+# Preserve the exact bytes of the model and distributed runtime.
+*.bin binary
+*.onnx binary
+*.wasm binary
+bge-vocab.txt -text -whitespace
+ort*.js -text -diff
+*-LICENSE.txt -text -whitespace
+ORT-NOTICES.txt -text -whitespace

@@ -7,9 +7,6 @@ function icon(name){
 }
 function btn(t,handler,cls,ico){let b=el('button',t,cls);b.onclick=handler;if(ico)b.prepend(icon(ico));return b}
 const num=n=>n.toLocaleString('zh-CN'), slot=s=>s==='am'?'早报':'晚报';
-// Keep old searches such as k^97000 and 2^(k^291011) useful after typesetting.
-const norm=s=>s.replace(/([_^])\{([0-9]+|[a-zA-Z])\}/g,'$1$2')
- .replace(/\^[(]([a-zA-Z]\^\d+)[)]/g,'^{$1}').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[‐‑‒–—−﹣]/g,'-').toLowerCase();
 let timer;
 function notify(text){$('toast').textContent=text;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,2200)}
 function draw(){
@@ -64,8 +61,9 @@ const categoryButtons=document.querySelectorAll('#authorship button');
 let category='';
 const items=data.stories.map(([day,s,n,title,sec,body,urls,authorship])=>{
  const links=urls.map(link),topic=area(sec);
- return {id:day+'-'+s+'-'+n,issue:day+'-'+s,day,s,n,title,sec,body,links,topic,authorship,search:norm([title,sec,body,topic,...urls,...links.map(l=>l.key)].join(' '))}
+ return {id:day+'-'+s+'-'+n,issue:day+'-'+s,day,s,n,title,sec,body,links,topic,authorship,section:sec+' '+topic,meta:[...urls,...links.map(l=>l.key)].join(' ')}
 });
+const engine=DigestSearch.create(items);
 const byId=new Map(items.map(x=>[x.id,x]));
 const issues=data.issues, first=issues[0],last=issues[issues.length-1];
 $('edition').textContent='更新至 '+first[0]+' '+slot(first[1]);
@@ -73,9 +71,9 @@ $('span').textContent=last[0]+' 至 '+first[0]+'   ·   '+num(issues.length)+' �
 let favorites=new Set();
 try{favorites=new Set(JSON.parse(localStorage.getItem('math-frontier-stars')||'[]').filter(id=>byId.has(id)))}catch{}
 const size=20, mobile=()=>matchMedia('(max-width:760px)').matches;
-let mode='all',edition='',page=0,chosen='',found=[],words=[],expr,scrollYBefore=0;
+let mode='all',edition='',page=0,chosen='',found=[],hits,scrollYBefore=0;
 function highlighted(node,text){
- if(window.DigestMath) DigestMath.append(node,text,expr,raw=>words.some(w=>norm(raw).includes(norm(w))));
+ if(window.DigestMath) DigestMath.append(node,text,hits.pattern,hits.formula);
  else node.textContent=text;
 }
 function setHash(id){history.replaceState(null,'',location.pathname+location.search+(id?'#'+id:''))}
@@ -120,14 +118,21 @@ function choose(id,open=true){
   article.append(h,refs)
  }
  const keys=new Set(d.links.filter(l=>l.key!==l.u).map(l=>l.key));
- const related=items.filter(z=>z.id!==d.id&&z.links.some(l=>keys.has(l.key))).slice(0,6);
- if(related.length){
-  article.append(el('h3','同源报道'));
-  for(let z of related){
+ const related=items.filter(z=>z.id!==d.id&&z.links.some(l=>keys.has(l.key)));
+ function linksTo(group,heading,stories){
+  if(!stories.length)return;
+  group.append(el('h3',heading));
+  for(const z of stories){
    const b=btn('',()=>openRelated(z),'related'), t=el('span');
-   highlighted(t,z.title);b.append(z.day+'　',t);article.append(b)
+   highlighted(t,z.title);b.append(z.day+'　',t);group.append(b)
   }
  }
+ linksTo(article,'同源报道',related.slice(0,6));
+ const more=el('div');article.append(more);
+ const recommend=()=>{
+  if(more.isConnected)linksTo(more,'相近报道',engine.similar(d,3,new Set(related.map(z=>z.id))))
+ };
+ if(window.requestIdleCallback)requestIdleCallback(recommend);else setTimeout(recommend,40);
  article.append(btn('阅读 '+d.day+' '+slot(d.s)+' 的全部报道',()=>setEdition(d.issue),'readIssue','cal'));
  article.scrollTop=0;
  if(open){
@@ -146,10 +151,14 @@ function list(target=''){
  for(const k of ['all','dates','saved'])$(k).classList.toggle('current',mode===k);
  $('stars').textContent=favorites.size||'';
  const q=$('q').value.trim(),source=$('src').value;
- words=q.split(/\s+/).filter(Boolean);
- expr=words.length?new RegExp('('+words.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi'):null;
- const terms=words.map(norm);
- const matches=items.filter(d=>(mode!=='saved'||favorites.has(d.id))&&(!edition||d.issue===edition||d.day===edition)&&(!source||d.links.some(l=>l.label===source))&&terms.every(t=>d.search.includes(t)));
+ const method=$('method').value;
+ hits=method==='similar'?engine.byText(q):engine.search(q,method==='exact');
+ const sort=$('sort');
+ sort.options[0].hidden=!q;
+ if(!q&&sort.value==='rank')sort.value='desc';
+ $('understood').hidden=!q||hits.exact;
+ $('understood').textContent=hits.byText?'按标题与正文的相似度检索，不要求每个词都出现。':'检索主题：'+hits.labels.join(' · ');
+ const matches=hits.results.filter(d=>(mode!=='saved'||favorites.has(d.id))&&(!edition||d.issue===edition||d.day===edition)&&(!source||d.links.some(l=>l.label===source)));
  const counts={'':matches.length,ai:0,other:0};
  for(const d of matches)counts[d.authorship]++;
  for(const b of categoryButtons){
@@ -158,7 +167,10 @@ function list(target=''){
   b.firstElementChild.textContent=num(counts[tag]);
  }
  found=category?matches.filter(d=>d.authorship===category):matches;
- if($('sort').value==='asc')found.sort((a,b)=>a.issue.localeCompare(b.issue)||a.n-b.n);
+ if(sort.value!=='rank'){
+  const direction=sort.value==='asc'?1:-1;
+  found.sort((a,b)=>direction*a.issue.localeCompare(b.issue)||a.n-b.n)
+ }
  if(target)page=Math.max(0,Math.floor(found.findIndex(d=>d.id===target)/size));
  page=Math.min(page,Math.max(0,Math.ceil(found.length/size)-1));
  $('mode').textContent=mode==='saved'?'我的收藏':edition?(edition.length===10?edition:edition.slice(0,10)+' '+slot(edition.slice(-2))):q||source?'搜索结果':tags[category]||'全部报道';
@@ -169,7 +181,14 @@ function list(target=''){
   let row=el('div',null,'row'),tag=el('span',d.topic,'area');
   if(favorites.has(d.id))tag.prepend(icon('bookmark'));
   row.append(el('span',d.day+' · '+tags[d.authorship]),tag);
-  const t=el('strong');highlighted(t,d.title);b.append(row,t);$('list').append(b)
+  const t=el('strong');highlighted(t,d.title);b.append(row,t);
+  if(q){
+   const fragment=DigestSearch.snippet(d.body,hits.pattern);
+   if(fragment&&fragment!==d.title){
+    const hit=el('span',null,'hit');highlighted(hit,fragment);b.append(hit)
+   }
+  }
+  $('list').append(b)
  }
  $('prev').disabled=!page;$('next').disabled=(page+1)*size>=found.length;
  $('page').textContent=found.length?(page+1)+' / '+Math.ceil(found.length/size):'0 / 0';
@@ -177,6 +196,10 @@ function list(target=''){
  if(found.length)choose(target&&$(target)?target:found[page*size].id,false);
  else{
   $('list').append(el('div',mode==='saved'&&!favorites.size?'还没有收藏，点报道旁的书签即可加入。':'没有匹配的报道。试试更短的关键词，或重置筛选。','blank'));
+  if(q&&method==='smart'&&!hits.results.length){
+   const retry=btn('改用这段文字找相近报道',()=>{$('method').value='similar';run()},'related');
+   $('list').firstChild.append(retry)
+  }
   $('reader').replaceChildren(btn('查看全部报道',reset,'readIssue','book'))
  }
  setHash('')
@@ -185,7 +208,7 @@ function clear(keepCategory=false){
  if(!keepCategory)category='';
  mode='all';edition='';page=0;$('q').value='';$('src').value='';$('sort').value='desc'
 }
-function reset(){clear();list()}
+function reset(){clear();$('method').value='smart';run()}
 function setEdition(id){
  clear(id.length===10);mode='dates';edition=id;$('picker').close();list();$('mode').scrollIntoView({block:'nearest'})
 }
@@ -201,10 +224,17 @@ $('dates').onclick=()=>$('picker').showModal();
 $('about').onclick=()=>$('info').showModal();
 $('saved').onclick=()=>{clear(true);mode='saved';list()};
 for(let b of document.querySelectorAll('.close'))b.onclick=()=>b.closest('dialog').close();
-for(let b of document.querySelectorAll('.topics button'))b.onclick=()=>{clear(true);$('q').value=b.textContent;list()};
+for(let b of document.querySelectorAll('.topics button'))b.onclick=()=>{clear(true);$('method').value='smart';$('q').value=b.textContent;run()};
 for(let b of categoryButtons)b.onclick=()=>{category=b.dataset.authorship;page=0;list()};
 for(let k of ['src','sort'])$(k).onchange=()=>{page=0;list()};
-$('search').onsubmit=e=>{e.preventDefault();page=0;list()};
+function run(){
+ page=0;
+ $('sort').value=$('q').value.trim()&&$('method').value!=='exact'?'rank':'desc';
+ $('q').placeholder={smart:'试试：怎样从特征值反推出势函数？',exact:'输入原词或编号，空格表示同时包含',similar:'粘贴标题或一段摘要，找内容相近的报道'}[$('method').value];
+ list()
+}
+$('method').onchange=run;
+$('search').onsubmit=e=>{e.preventDefault();run()};
 $('q').addEventListener('search',()=>{if(!$('q').value){page=0;list()}});
 $('next').onclick=()=>{page++;list();if(mobile())$('mode').scrollIntoView()};
 $('prev').onclick=()=>{page--;list();if(mobile())$('mode').scrollIntoView()};

@@ -11,11 +11,11 @@
       const date=String(view.getUint32(p,true));
       const day=date.slice(0,4)+'-'+date.slice(4,6)+'-'+date.slice(6);
       const slot=view.getUint16(p+4,true),pos=view.getUint16(p+6,true);
-      const id=key({day,slot:slot?'pm':'am',pos});
+      const id=key({day,slot:['am','pm','sp'][slot],pos});
       const vec=new Int8Array(buffer,p+8,dim);
       let sq=0;
       for(let j=0;j<dim;j++)sq+=vec[j]*vec[j];
-      if(slot>1||rows.has(id)||!sq)throw Error('向量记录无效');
+      if(slot>2||rows.has(id)||!sq)throw Error('向量记录无效');
       rows.set(id,{vec,norm:Math.sqrt(sq)});
     }
     return rows;

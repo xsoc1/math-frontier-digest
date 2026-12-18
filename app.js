@@ -6,7 +6,7 @@ function icon(name){
  u.setAttribute('href','#'+name);v.setAttribute('aria-hidden','true');v.append(u);return v
 }
 function btn(t,handler,cls,ico){let b=el('button',t,cls);b.onclick=handler;if(ico)b.prepend(icon(ico));return b}
-const num=n=>n.toLocaleString('zh-CN'), slot=s=>s==='am'?'早报':'晚报';
+const num=n=>n.toLocaleString('zh-CN'), slot=s=>({am:'早报',pm:'晚报',sp:'补漏专刊'})[s];
 let timer;
 function notify(text){$('toast').textContent=text;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,2200)}
 function draw(){

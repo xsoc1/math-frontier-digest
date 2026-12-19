@@ -282,7 +282,7 @@ function init(){
  if(byId.has(id)){list(id);choose(id);if(!mobile())$(id)?.scrollIntoView({block:'nearest'})}
  else {
   list();
-  if(id==='directory'||directory.index.works.has(id)||directory.index.problems.has(id))directory.show(id)
+  if(id==='directory'||directory.index.resolve(id))directory.show(id)
  }
 }
 window.addEventListener('hashchange',init);init();

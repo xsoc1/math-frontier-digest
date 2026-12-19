@@ -45,8 +45,13 @@ function make(network,stories){
   problems.set(p.id,p);
   for(const w of group)w.topics.push(p);
  }
+ const redirects=new Map(Object.entries(network.redirects||{}).map(([from,to])=>['p-'+from,'p-'+to]));
+ function resolve(key){
+  return problems.get(redirects.get(key)||key)||works.get(key);
+ }
  function search(query){
-  const q=locationKey(query);
+  const term=locationKey(query).replace(/^#(?=p-)/,'');
+  const q=redirects.get(term)||term;
   const words=q.split(/\s+/).filter(Boolean);
   const has=s=>words.every(w=>/^[a-z]{1,4}$/.test(w)?new RegExp('(^|[^a-z])'+w+'([^a-z]|$)').test(s):s.includes(w));
   const ps=new Set(),ws=new Set(),exact=new Set(),primary=new Set();
@@ -69,7 +74,7 @@ function make(network,stories){
     (q?0:Number(b.group.length>1)-Number(a.group.length>1))||a.order-b.order);
   return {topics,results,exact,primary};
  }
- return {problems,works,byStory,search};
+ return {problems,works,byStory,search,resolve};
 }
 function el(tag,t,cls){
  const x=document.createElement(tag);if(t!=null)x.textContent=t;if(cls)x.className=cls;return x;
@@ -119,7 +124,7 @@ function reader({openStory,share=false}){
    dlg.showModal();
   }
   filter='';box.value=query;found=index.search(query);
-  const entity=index.problems.get(k)||index.works.get(k);
+  const entity=index.resolve(k);
   tab=entity?(entity.group?'problems':'works'):(!found.topics.length||found.exact.size||found.primary.size?'works':'problems');
   if(/^(?:https?:|doi:|arxiv:|hexagon:|zenodo:|10\.)/i.test(query))tab='works';
   refresh(entity);

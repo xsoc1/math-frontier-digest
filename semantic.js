@@ -82,7 +82,7 @@
     hint:'试试：听声音可以知道鼓面的形状吗？',
     ready:'输入问题后在本机计算向量。首次使用需加载约 36 MB 的模型和运行库。',
     loading:()=>worker?'正在比较报道向量…':'正在加载语义模型和索引（首次约 38 MB），查询留在本机…',
-    label:'语义检索 · 在当前日期和来源内取最相近的 '+limit+' 条，再按稿件分类筛选。相似不代表结论相同。',
+    label:'语义检索 · 在所选状态、日期和来源等范围内，最多取 '+limit+' 条相近报道，再按稿件类别筛选。相似不代表结论相同。',
     failure:'语义检索未完成。请重试或切换到主题检索。'};
   if(typeof module==='object'&&module.exports)module.exports=api;
   else root.Semantic=api;

@@ -4,7 +4,7 @@
   'use strict';
   const choices=[
     ['','全部状态'],['affected','已更正的旧报'],['errata','更正与收窄'],
-    ['debate','质疑与修补'],['checks','核验记录'],['progress','加强与进展'],['compare','报道对照'],['all','全部变动']
+    ['debate','质疑与修补'],['checks','核验记录'],['progress','加强与进展'],['compare','报道对照'],['all','有关联或说明']
   ];
   const types={affected:['更正','收窄'],errata:['更正','收窄'],debate:['质疑','修补'],checks:['核验'],progress:['加强','进展'],compare:['对照']};
   const actions={更正:'查看更正',收窄:'查看修订范围',质疑:'查看质疑',修补:'查看修补说明',核验:'查看核验记录',加强:'查看加强结果',进展:'查看后续',对照:'查看关联报道'};

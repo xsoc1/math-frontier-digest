@@ -3,17 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="检索中文数学前沿日报，按纯 AI 稿与其他、日期及来源筛选报道，追踪数学问题、形式化证明和谱理论研究。">
+<meta name="description" content="检索中文数学前沿日报，按结论状态、写作方式、日期和来源筛选，追踪数学研究的更正、质疑、修补与后续核验。">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>数学前沿日报 · 检索与阅读</title>
-<link rel="stylesheet" href="style.css?v=bge1">
-<script src="stories.js?v=authors1" defer></script>
+<link rel="stylesheet" href="style.css?v=history1">
+<link rel="stylesheet" href="updates.css?v=1">
+<script src="stories.js?v=history1" defer></script>
 <script src="katex.min.js" defer></script>
 <script src="math.js?v=2" defer></script>
 <script src="search.js?v=1" defer></script>
 <script src="semantic.js?v=2" defer></script>
-<script src="app.js?v=bge2" defer></script>
+<script src="updates.js?v=1" defer></script>
+<script src="app.js?v=history1" defer></script>
 </head>
 <body>
 <svg width="0" height="0" id="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -46,6 +48,7 @@
 <button data-authorship="other">其他<span></span></button>
 </div>
 <div class="filters">
+<select id="change" aria-label="结论状态" title="按已登记的更正、核验和进展筛选。没有后续记录不代表结论成立。"></select>
 <select id="src" aria-label="来源"><option value="">全部来源</option><option>arXiv</option><option>GitHub</option><option>Lean Zulip</option><option>Hexagon</option><option>Zenodo</option><option>Palomar</option><option>DOI</option><option>X</option><option>其他来源</option></select>
 <select id="sort" aria-label="排序"><option value="rank" hidden>相关优先</option><option selected value="desc">最新在前</option><option value="asc">最早在前</option></select>
 <button id="reset">重置</button>
@@ -61,6 +64,8 @@
 <dialog id="picker"><div class="modalHead"><h2>按日阅读</h2><button class="close">关闭</button></div><div id="months"></div></dialog>
 <dialog id="info"><div class="modalHead"><h2>收录说明</h2><button class="close">关闭</button></div>
 <p>这里收录中文数学前沿日报的报道摘录和公开来源。列表日期是报道日期，成果的首发与更新日期以条目和原文为准。不同期次的证明、勘误和复核会分别保留。</p>
+<p>从“全部状态”可筛出有更正或范围收窄的旧报道。打开旧文，先读更正，再看原文；在新报道中也可回看前报。未编号说明只标日期和更正要点。若库中没有对应的旧文，文献勘误、质疑或修补可以单独收录。</p>
+<p>状态说明的是已报道的变化。“后续核验”也包括部分复核和未通过的检查。“暂无已登记的后续”不等于结论成立。材料类型取自当期署名栏，不代替正文中的假设和证据说明。</p>
 <p>“纯 AI 稿”指原稿明确标注由 AI 撰写，或在 Hexagon 登记为未声明人类作者的稿件。“其他”包括人类撰写、人机合写、AI 辅助、写作方式不明确的稿件及非稿件动态。分类依据是公开声明，不代表证明已通过核验。</p>
 <p>预印本、作者主张、形式化项目和独立数学复核的证据层次不同，请结合当时的核验说明阅读。同一来源下的报道仅表示关联，条数不代表解决的问题数。</p>
 <p>语义检索可以换个说法找结果。例如问“听声音可以知道鼓面的形状吗”，检索的是问题与报道的向量相似度，不要求词语重合。首次使用时从本站下载模型、运行库和索引（约 38 MB）。查询只在本机处理。</p>

@@ -42,8 +42,11 @@ h1,h2,h3,p{margin:0}h1{font:700 2.48rem/1.3 var(--serif);letter-spacing:.07em;ma
 #authorship button{justify-content:center;padding:5px 14px;border-radius:7px;white-space:nowrap}
 #authorship span{font-size:.85em;font-variant-numeric:tabular-nums}
 #authorship button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #14274b24;color:var(--blue);font-weight:650}
-@media(max-width:985px){#authorship{order:1;flex-basis:100%}#authorship button{flex:1;padding:6px 3px}}
+@media(max-width:1160px){#authorship{order:1;flex-basis:100%}#authorship button{flex:1;padding:6px 3px}}
 @media(max-width:400px){#authorship{font-size:.86rem}#authorship button{gap:4px;padding-inline:0}}
+.item .hit.dg-warning{color:#963722}
+@media(max-width:760px){.tools #change{flex:1.65}.tools #src{flex:1.2}}
+@media(max-width:420px){.filters{display:grid;grid-template-columns:1fr 1fr auto}.filters #change{grid-column:1/-1;width:100%;max-width:none}}
 .panes{display:grid;grid-template-columns:minmax(325px,38%) minmax(0,1fr);height:max(535px,calc(100dvh - 435px));background:white;border:1px solid #d4dfee;border-radius:12px;overflow:hidden;box-shadow:0 4px 18px #16346406}
 aside{min-height:0;display:flex;flex-direction:column;border-right:1px solid var(--line)}
 #list,article{overflow:auto;scrollbar-width:thin;scrollbar-color:#c7d4e8 transparent;overscroll-behavior:auto}#list{flex:1}

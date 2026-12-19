@@ -1,0 +1,30 @@
+/* The accent conveys the kind of change, never the truth of the theorem. */
+.dg-follow{--dg-accent:var(--jade,#194f99);--dg-paper:var(--dg-follow-bg,#f1f6ff)}
+.dg-errata{--dg-accent:#a22e22;--dg-paper:#fff1ec}
+.dg-debate{--dg-accent:#885000;--dg-paper:#fff6e4}
+.dg-flag{display:inline-block;vertical-align:.1em;font:600 .81rem/1.4 "Segoe UI","Microsoft YaHei",sans-serif;border-radius:4px;padding:1px 6px;margin-right:7px;color:var(--dg-accent);background-color:var(--dg-paper);white-space:nowrap}
+.dg-panel{margin:16px 0;line-height:1.65;font-size:.95rem;overflow-wrap:anywhere}
+.dg-quiet,.dg-original{font-size:.875rem;color:var(--muted,var(--faint));margin:12px 0}
+.dg-original{display:flex;align-items:center;gap:.7em;letter-spacing:.08em}
+.dg-original:after{content:"";height:1px;background:var(--line);flex:1}
+.dg-original+h1,.dg-original+h2{margin-top:6px}
+.dg-entry{padding:12px 16px;background-color:var(--dg-paper);border-inline-start:3px solid var(--dg-accent);border-radius:2px 8px 8px 2px;margin-top:8px}
+.dg-heading{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;font-size:.93rem}
+.dg-label{color:var(--dg-accent);font-weight:700}
+.dg-context{font-size:.83rem;color:var(--muted,var(--faint))}
+.dg-note{margin-top:3px;font-size:1rem;line-height:1.8;line-break:strict;text-wrap:pretty}
+.dg-destination{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px;max-width:100%;margin-top:6px;padding:3px 0;text-align:left;text-decoration:none;line-height:1.55;font-size:.9rem;color:var(--dg-accent)}
+.dg-action{font-weight:600;white-space:nowrap}
+.dg-date{font-size:.85rem;font-variant-numeric:tabular-nums}
+.dg-link-title{flex-basis:100%;min-width:0;color:var(--ink);font-size:.93rem}
+:is(a,button).dg-destination:is(:hover,:focus-visible) .dg-link-title{text-decoration:underline;text-underline-offset:3px}
+.dg-more{padding:0;margin:8px 0 0}
+.dg-toggle{cursor:pointer;width:fit-content;color:var(--jade,var(--blue));font-size:.9rem;padding-block:3px}
+#change{max-width:10.2em}
+#change:has(option:checked:not([value=""])){border-color:var(--jade,var(--blue));color:var(--jade,var(--blue))}
+@media(max-width:760px){
+  .dg-entry{padding:10px 12px}
+  .dg-note{font-size:.96rem}
+  .dg-panel{margin:12px 0}
+  .dg-destination{column-gap:7px}
+}

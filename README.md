@@ -4,6 +4,16 @@
 
 公开版收录报道摘录、结论变动和原始来源。可按结论状态、“纯 AI 稿 / 其他”、关键词及来源筛选，按日阅读或直达单条报道。收藏只保存在当前浏览器。
 
+## 按问题追踪成果
+
+在 **[问题与成果](https://xsoc1.github.io/math-frontier-digest/#directory)** 中输入问题名、论文标题、编号或网址。可以在问题和成果两个列表间切换，查看不同研究路线，再沿一项成果回看每期报道与更正。
+
+- [Klingenberg–Sakai 单射半径猜想](https://xsoc1.github.io/math-frontier-digest/#p-klingenberg)：一篇报道介绍了两份独立构造。
+- [Jacobson 反例](https://xsoc1.github.io/math-frontier-digest/#w-2026-12-14-pm-5)：同一成果可由 arXiv 编号或 Hexagon 编号找到。
+- [单阱密度下相邻特征值比的上界](https://xsoc1.github.io/math-frontier-digest/#p-sl-single-well)：对照已报反例与后来发表的论文，注意旧摘要与期刊版的核验范围。
+
+问题名用于组织已有报道，收录与否不表示问题已解决或仍然开放。未明确归题的工作仍可在“成果与动态”中检索。综合报告、同一代码库及引文可能对应不同工作。
+
 ## 从旧报道查更正
 
 打开[最初报道的 McKay 反例](https://xsoc1.github.io/math-frontier-digest/#2026-11-11-am-26)，先看正文上方对格条件的说明。点“查看更正”可读[后来的修订](https://xsoc1.github.io/math-frontier-digest/#2026-12-19-am-2)，再点“回看前报”返回。若更正只写在某期未编号的说明中，页面列出日期和修订要点，不另造一条报道。

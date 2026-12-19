@@ -9,13 +9,15 @@
 <title>数学前沿日报 · 检索与阅读</title>
 <link rel="stylesheet" href="style.css?v=history1">
 <link rel="stylesheet" href="updates.css?v=1">
-<script src="stories.js?v=history2" defer></script>
+<link rel="stylesheet" href="entities.css?v=1">
+<script src="stories.js?v=entities1" defer></script>
 <script src="katex.min.js" defer></script>
 <script src="math.js?v=2" defer></script>
 <script src="search.js?v=1" defer></script>
 <script src="semantic.js?v=3" defer></script>
 <script src="updates.js?v=2" defer></script>
-<script src="app.js?v=history1" defer></script>
+<script src="entities.js?v=1" defer></script>
+<script src="app.js?v=entities1" defer></script>
 </head>
 <body>
 <svg width="0" height="0" id="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -27,7 +29,7 @@
 </svg>
 <header><div class="wrap top">
 <a class="logo" href="./"><svg viewBox="0 0 42 42" aria-hidden="true"><g transform="translate(21,21) rotate(-32)" fill="none" stroke="currentColor" stroke-width="2.1"><ellipse rx="19" ry="8"/><ellipse rx="19" ry="8" transform="rotate(60)"/><ellipse rx="19" ry="8" transform="rotate(120)"/></g></svg>数学前沿<span>日报</span></a>
-<nav><button id="all" class="current">全部报道</button><button id="dates">按日阅读</button><button id="saved"><svg><use href="#bookmark"/></svg>收藏<span id="stars"></span></button></nav>
+<nav><button id="all" class="current">全部报道</button><button id="directoryBtn">问题与成果</button><button id="dates">按日阅读</button><button id="saved"><svg><use href="#bookmark"/></svg>收藏<span id="stars"></span></button></nav>
 <button id="about">收录说明</button>
 </div></header>
 <section class="hero">
@@ -64,6 +66,7 @@
 <dialog id="picker"><div class="modalHead"><h2>按日阅读</h2><button class="close">关闭</button></div><div id="months"></div></dialog>
 <dialog id="info"><div class="modalHead"><h2>收录说明</h2><button class="close">关闭</button></div>
 <p>这里收录中文数学前沿日报的报道摘录和公开来源。列表日期是报道日期，成果的首发与更新日期以条目和原文为准。不同期次的证明、勘误和复核会分别保留。</p>
+<p>在“问题与成果”中按问题名、成果标题、DOI 或来源编号找原件。一个问题下可以有不同证明与反例，同一成果的多个版本保留各期报道。问题目录只收录有明确归属的题目；独立工作可在“成果与动态”中查找。</p>
 <p>从“全部状态”可筛出有更正或范围收窄的旧报道。打开旧文，先读更正，再看原文；在新报道中也可回看前报。未编号说明只标日期和更正要点。若库中没有对应的旧文，文献勘误、质疑或修补可以单独收录。</p>
 <p>状态说明的是已报道的变化。“后续核验”也包括部分复核和未通过的检查。“暂无已登记的后续”不等于结论成立。材料类型取自当期署名栏，不代替正文中的假设和证据说明。</p>
 <p>“纯 AI 稿”指原稿明确标注由 AI 撰写，或在 Hexagon 登记为未声明人类作者的稿件。“其他”包括人类撰写、人机合写、AI 辅助、写作方式不明确的稿件及非稿件动态。分类依据是公开声明，不代表证明已通过核验。</p>

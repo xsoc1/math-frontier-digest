@@ -66,6 +66,9 @@ const items=data.stories.map(([day,s,n,title,sec,body,urls,authorship])=>{
 const byId=new Map(items.map(x=>[x.id,x]));
 try{DigestUpdates.index(data,byId);DigestUpdates.setup($('change'))}
 catch(e){$('error').hidden=false;$('error').textContent='报道与结论状态未同步，请刷新页面。';throw e}
+const directory=DigestDirectory.reader({openStory:openRelated,share:true});
+directory.load(data.entities,items);
+$('directoryBtn').onclick=()=>directory.show('directory',$('q').value.trim());
 const engine=DigestSearch.create(items);
 const issues=data.issues, first=issues[0],last=issues[issues.length-1];
 const issueOrder=new Map(issues.map(([day,s],i)=>[day+'-'+s,i]));
@@ -106,6 +109,7 @@ function choose(id,open=true,focus=''){
  article.append(back,top);
  if(DigestUpdates.revised(d))article.append(panel,h);
  else article.append(h,panel);
+ article.append(directory.barFor(d,id=>directory.show(id)));
  let lines=(window.DigestMath?DigestMath.lines(d.body):d.body.split(/\n+/)).map(s=>s.trim()).filter(Boolean);
  if(lines[0]===d.title)lines.shift();
  const tail=lines.at(-1);
@@ -276,6 +280,9 @@ document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|SELECT/.test(e.t
 function init(){
  const id=location.hash.slice(1);clear();
  if(byId.has(id)){list(id);choose(id);if(!mobile())$(id)?.scrollIntoView({block:'nearest'})}
- else list()
+ else {
+  list();
+  if(id==='directory'||directory.index.works.has(id)||directory.index.problems.has(id))directory.show(id)
+ }
 }
 window.addEventListener('hashchange',init);init();

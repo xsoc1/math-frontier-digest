@@ -30,6 +30,7 @@ function make(network,stories){
   const work={id,name:name.replace(/^(?:补漏|补录|月度补漏)[｜： ]+/,'').replace(/^(?:进展：|加强|核验|对照)?\d+月\d+日(?:早报|晚报|补漏专刊)第\d+条：/,''),kind,pages,aliases,topics:[],order:pages[0].i};
   work.names=fold([name,...pages.map(x=>x.d.title)].join(' '));
   work.codes=aliases.map(fold);
+  work.primary=pages.filter(x=>x.idx>=0).map(x=>locationKey((x.d.urls||x.d.links.map(l=>l.u))[x.idx]));
   work.sources=pages.flatMap(x=>(x.d.urls||x.d.links.map(l=>l.u)).map(locationKey));
   works.set(id,work);
   for(const {key} of pages){
@@ -58,7 +59,7 @@ function make(network,stories){
   for(const w of works.values()){
    if(!q||w.id===q||w.pages.some(x=>x.key===q)||has(w.names)||w.sources.some(has)||w.codes.some(has))ws.add(w);
    if(q&&(w.codes.includes(q)||w.id===q||w.pages.some(x=>x.key===q)))exact.add(w);
-   if(q&&w.pages.some(x=>x.idx>=0&&locationKey((x.d.urls||x.d.links.map(l=>l.u))[x.idx])===q))primary.add(w);
+   if(q&&w.primary.includes(q))primary.add(w);
   }
   if(q&&!ps.size)for(const w of ws)for(const p of w.topics)ps.add(p);
   function score(w){return exact.has(w)?5:primary.has(w)?4:has(w.names)?3:0}
@@ -183,6 +184,7 @@ function reader({openStory,share=false}){
    const foot=x.group.length+' 项成果 · '+x.count+' 篇报道';
    pane.append(el('div',foot+'　按最近报道排序','di-sub'));
    if(x.aliases.length)pane.append(el('div',x.aliases.join(' · '),'di-syn'));
+   const shown=new Set();
    for(const w of x.group){
     const card=el('div',null,'di-entry');
     const recent=w.pages[0].d;
@@ -193,7 +195,7 @@ function reader({openStory,share=false}){
     card.append(meta,heading);
     if(w.pages.length>1)card.append(el('p','最近：'+recent.title,'di-last'));
     const summary=recent.warning||recent.updates?.find(u=>u.note)?.note;
-    if(summary)card.append(math(summary,'di-blurb'));
+    if(summary&&!shown.has(summary)){card.append(math(summary,'di-blurb'));shown.add(summary)}
     const controls=el('div',null,'di-refs');
     controls.append(btn('查看成果 · '+w.pages.length+' 篇',()=>route(w)),btn('读最近报道 →',()=>story(recent)));
     card.append(controls);pane.append(card)
